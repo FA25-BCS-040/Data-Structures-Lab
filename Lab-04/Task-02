@@ -1,0 +1,70 @@
+// Lab 4 - Graded Lab Task 2
+// Write a function that implements the Josephus problem.
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+// Builds a circular list 1..n and returns pointer to the last node
+Node* buildCircle(int n) {
+    Node* last = NULL;
+    for (int i = 1; i <= n; i++) {
+        Node* p = new Node;
+        p->data = i;
+        if (last == NULL) {
+            p->next = p;
+        } else {
+            p->next = last->next;
+            last->next = p;
+        }
+        last = p;
+    }
+    return last;
+}
+
+// Josephus function: prints elimination order and returns the survivor
+int josephus(int n, int k) {
+    if (n < 1 || k < 1) return -1;
+
+    Node* prev = buildCircle(n);      // prev = node just before the counting start
+    int remaining = n;
+
+    cout << "Elimination order: ";
+    while (remaining > 1) {
+        // move k-1 steps; prev ends up just before the node to be eliminated
+        for (int i = 0; i < k - 1; i++)
+            prev = prev->next;
+
+        Node* victim = prev->next;
+        cout << victim->data << " ";
+        prev->next = victim->next;
+        delete victim;
+        remaining--;
+    }
+    cout << endl;
+
+    int survivor = prev->next->data;
+    delete prev->next;
+    return survivor;
+}
+
+int main() {
+    int n, k;
+    cout << "Enter number of people (N): ";
+    cin >> n;
+    cout << "Enter step count (K): ";
+    cin >> k;
+
+    if (n < 1 || k < 1) {
+        cout << "N and K must be positive." << endl;
+        return 1;
+    }
+
+    int survivor = josephus(n, k);
+    cout << "Survivor: person " << survivor << endl;
+    return 0;
+}

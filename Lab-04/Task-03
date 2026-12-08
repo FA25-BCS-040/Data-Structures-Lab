@@ -1,0 +1,112 @@
+// Lab 4 - Graded Lab Task 3
+// Write a function that deletes all even positioned nodes from a linked list.
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* next;
+};
+
+class CircularList {
+    Node* last;     // last->next is the first node
+
+public:
+    CircularList() { last = NULL; }
+    ~CircularList() { clear(); }
+
+    void insert(int value) {
+        Node* p = new Node;
+        p->data = value;
+        if (last == NULL) {
+            p->next = p;
+        } else {
+            p->next = last->next;
+            last->next = p;
+        }
+        last = p;
+    }
+
+    int count() {
+        if (last == NULL) return 0;
+        int c = 0;
+        Node* p = last->next;
+        do {
+            c++;
+            p = p->next;
+        } while (p != last->next);
+        return c;
+    }
+
+    void display() {
+        if (last == NULL) {
+            cout << "List is empty" << endl;
+            return;
+        }
+        Node* p = last->next;
+        do {
+            cout << p->data << " ";
+            p = p->next;
+        } while (p != last->next);
+        cout << endl;
+    }
+
+    // Deletes nodes at positions 2, 4, 6, ...
+    void deleteEvenPositioned() {
+        if (last == NULL) return;
+
+        int n = count();
+        Node* prev = last;           // node before the current one
+        Node* curr = last->next;     // position 1
+
+        for (int pos = 1; pos <= n; pos++) {
+            Node* nextNode = curr->next;
+
+            if (pos % 2 == 0) {
+                prev->next = curr->next;
+                if (curr == last) last = prev;   // last node was at even position
+                delete curr;
+            } else {
+                prev = curr;
+            }
+            curr = nextNode;
+        }
+    }
+
+    void clear() {
+        if (last == NULL) return;
+        Node* p = last->next;
+        last->next = NULL;
+        while (p != NULL) {
+            Node* t = p;
+            p = p->next;
+            delete t;
+        }
+        last = NULL;
+    }
+};
+
+int main() {
+    CircularList odd, even, single;
+
+    // odd number of nodes: last node is at an odd position, so it stays
+    for (int i = 1; i <= 7; i++) odd.insert(i * 10);
+    cout << "Odd-length list  before: "; odd.display();
+    odd.deleteEvenPositioned();
+    cout << "Odd-length list  after : "; odd.display();
+
+    // even number of nodes: last node is at an even position, so it is deleted too
+    for (int i = 1; i <= 8; i++) even.insert(i * 10);
+    cout << "\nEven-length list before: "; even.display();
+    even.deleteEvenPositioned();
+    cout << "Even-length list after : "; even.display();
+
+    // single node: position 1 stays
+    single.insert(99);
+    cout << "\nSingle node list before: "; single.display();
+    single.deleteEvenPositioned();
+    cout << "Single node list after : "; single.display();
+
+    return 0;
+}
